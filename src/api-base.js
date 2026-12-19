@@ -1,0 +1,1 @@
+export function resolveApiBase(configured,hostname){const value=(configured||'/api').trim();try{const target=new URL(value);const loopback=host=>['localhost','127.0.0.1','::1','[::1]'].includes(host);if(loopback(target.hostname)&&!loopback(hostname))return '/api'}catch{}return value.replace(/\/$/,'')}

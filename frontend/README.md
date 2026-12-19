@@ -1,13 +1,11 @@
-# AgriFleet AI frontend
+# AgriFleet operational screens
 
-Run `npm install`, then `npm run dev` in this folder. The default URL is http://127.0.0.1:5175. Run `npm test` and `npm run build` for checks.
+Run npm install and npm run dev in this folder (port 5175). Open the main dashboard on port 5174 and sign in with Supabase; navigate from its sidebar to load these modules.
 
-React 19 / JSX frontend for Dharti Agri Rentals. The original root dashboard remains available independently.
+src/services/remote.js receives the session from the host with an origin-checked message, loads /api/workspace and persists form actions through /api/actions. No database secret is embedded and no token is sent in a URL. The role returned by the backend controls navigation. The query-string role is not trusted.
 
-Implemented local workflows: farmer and verified-acre field creation; four-step requests; machine/operator availability checks with a fixed one-hour travel buffer; booking confirmation and job creation; actual-work approval and draft invoicing; partial/full payments; equipment and fuel records; tool checkout and reviewed settlement; maintenance tasks; breakdown notifications; invoice CSV export; workspace naming; Hindi text request review.
+The old store.js remains for domain calculations, legacy fixture exports and tests, but the screens do not call its localStorage load/save functions. Existing browser records are preserved and not imported automatically. Supabase failures show errors rather than silently loading local fixtures.
 
-`src/services/store.js` owns business transitions and browser persistence under `agrifleet-v1`. Replace these functions with authenticated Express calls when integrating. Frontend checks are not authorization or transactional guarantees. No credentials are required or embedded.
+Run ../backend/supabase/004_live_operations.sql to install saving after schema/seed setup. All accepted changes reload the persisted database response. Payments, job approval, equipment creation and settings require admin access. Seeded booking requests need configured operator shifts before confirmation. Villages must already be configured before adding a farmer.
 
-Limitations: no live speech transcription, automated Hindi extraction, map/travel calculation, backend authentication, upload storage, messaging delivery, subsidy workflow, full schedule timeline, priority overrides, tariff editing, or comprehensive reporting period filters. Tool deposits are demo assumptions; they are not payment-provider transactions. The overview chart is explicitly illustrative. Records start empty so operational totals derive from saved actions. Bigha conversions are deliberately blocked until verified. Work approval is a local manager action, not a captured farmer signature. Attachments are not implemented. Keep this demo on a trusted device; localStorage is not private storage.
-
-Automated service tests cover machine/operator overlaps, travel buffer, maintenance availability, negative meter rejection, linked job/invoice creation, partial/final payments, overpayment rejection and deposit review. Production build checks JSX bundling. Browser acceptance and responsive visual testing still required.
+Run npm test and npm run build. Tests cover domain calculations; backend tests cover mapping and authorization boundaries. Browser visual/accessibility and live multi-user database acceptance checks remain necessary. Speech, photos, automated messaging and full calendar scheduling are not connected.
