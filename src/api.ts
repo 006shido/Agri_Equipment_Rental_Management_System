@@ -15,7 +15,7 @@ export async function api(path:string,options:RequestInit={}){
   try{
     if(!contentType.includes('application/json')){
       const body=(await response.text()).trim();
-      const proxyFailure=response.status===502||response.status===503||response.status===504||body.startsWith('<!doctype')||body.startsWith('<html');
+      const proxyFailure=response.status>=500||!body||/^<!doctype|^<html/i.test(body);
       throw Object.assign(Error(proxyFailure?'The API server is not reachable. Start the backend on port 3001 and refresh this page.':'The API returned an invalid response.'),{status:response.status,retryAfter:Number(response.headers.get('retry-after'))||0});
     }
     data=await response.json();

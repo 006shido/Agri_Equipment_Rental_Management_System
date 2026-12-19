@@ -1,3 +1,4 @@
+import React from 'react';
 import tractor from '../assets/equipment/tractor.jpg';
 import batterySprayer from '../assets/equipment/battery-sprayer.jpg';
 import strawReaper from '../assets/equipment/straw-reaper.jpg';

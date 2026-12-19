@@ -6,7 +6,7 @@ import {mountGuestWhatsapp} from './whatsapp-guest.js';
 
 const fail=(status,message)=>Object.assign(Error(message),{status});
 export function mountWhatsapp(app,{env,auth,limited,request=fetch,providedStore}){
- const guests=mountGuestWhatsapp(app,{env,limited,providedStore:providedStore?.guest});
+ const guests=mountGuestWhatsapp(app,{env,limited,providedStore:providedStore?.guest,request});
  let store=providedStore;
  const db=()=>{
   if(!store){if(!env.DATABASE_URL)throw fail(503,'WhatsApp storage is not configured.');store=createWhatsappStore(env)}

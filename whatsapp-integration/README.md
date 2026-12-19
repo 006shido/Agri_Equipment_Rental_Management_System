@@ -64,6 +64,12 @@ Use the same verify token and subscribe to messages. The sender's Indian mobile
 number must match exactly one existing farmer. Text messages use the same live
 booking workflow as the dashboard simulator.
 
+The public customer web chat also supports microphone dictation through local
+Whisper (English, Hindi, Hinglish) and rental help through local Ollama. See
+[local voice and AI setup](../backend/speech/README.md). Dictation is reviewed in
+the message box before sending. This is browser recording, not transcription of
+incoming Meta voice-note messages.
+
 The server verifies the original Meta signature and persists conversations.
 Repeated message IDs do not create another booking. Failed replies are retried
 on webhook redelivery. Audio transcription, a production queue, scheduled retries

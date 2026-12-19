@@ -1,5 +1,7 @@
 node_modules/
 .local/
+.venv-speech/
+__pycache__/
 dist/
 .env
 .env.*

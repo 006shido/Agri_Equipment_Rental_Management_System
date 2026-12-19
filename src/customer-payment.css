@@ -1,0 +1,11 @@
+.customer-payment{margin:14px 0;padding:16px;border:1px solid var(--border);border-radius:12px;min-width:0}
+.customer-payment section{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px;max-width:460px}
+.customer-payment h4{margin:0;font-size:20px}.customer-payment p{margin:0!important;overflow-wrap:anywhere}
+.customer-payment img{display:block;max-width:100%;height:auto;border-radius:12px;background:#fff}
+.customer-payment a{display:inline-flex;text-align:center}.customer-payment small{line-height:1.6}
+.modal:has(.customer-payment),.modal:has(form fieldset){max-height:90dvh;overflow-y:auto;width:min(100%,480px)}
+.business .payment-review{flex-shrink:0;margin-bottom:20px;padding:22px;overflow:visible}
+.payment-filter{display:grid;gap:7px;font-size:12px;margin:16px 0}.payment-filter input{border:1px solid var(--border);border-radius:9px;padding:11px;width:100%;max-width:420px}
+.payment-submissions{max-height:380px;overflow-y:auto;overscroll-behavior:contain}.payment-submissions .customer-payment{margin:10px 0}
+.payment-review-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.payment-review .card-top{flex-wrap:wrap}
+.payment-proof-preview{width:min(94vw,720px);max-width:720px;max-height:90dvh;overflow:auto}.payment-proof-preview img{display:block;max-width:100%;height:auto;margin-top:14px}

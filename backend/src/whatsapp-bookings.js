@@ -10,10 +10,10 @@ export async function loadGuestRequests(pool,userId){
  }catch(e){if(e.code==='42P01')return[];throw e}
 }
 
-export function withGuestRequests(workspace,requests){
+export function withGuestRequests(workspace,requests,eventLinks=[]){
  const links=new Map(requests.filter(r=>r.booking_id).map(r=>[r.booking_id,r.id]));
  return{...workspace,
-  bookings:workspace.bookings.map(b=>links.has(b.id)?{...b,source:'WhatsApp',guestRequestId:links.get(b.id)}:b),
+  bookings:workspace.bookings.map(b=>links.has(b.id)?{...b,source:'WhatsApp',guestRequestId:links.get(b.id)}:eventLinks.some(e=>e.booking_id===b.id)?{...b,source:'WhatsApp'}:b),
   guestRequests:requests.map(r=>({id:r.id,contactName:r.contact_name,contactPhone:r.contact_phone,village:r.village,
    equipmentId:r.equipment_id,start:r.requested_start,end:r.requested_end,units:Number(r.units),
    status:r.status,created:r.created_at,bookingId:r.booking_id||null,source:'WhatsApp'}))};

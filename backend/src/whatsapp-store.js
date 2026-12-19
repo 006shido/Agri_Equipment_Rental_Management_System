@@ -1,7 +1,7 @@
-import pg from 'pg';
+import {createDatabasePool} from './database-pool.js';
 
 export function createWhatsappStore(env) {
- const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:3,connectionTimeoutMillis:10000,...(env.DATABASE_SSL_CA?{ssl:{ca:env.DATABASE_SSL_CA.replaceAll('\\n','\n'),rejectUnauthorized:true}}:{})});
+ const pool=createDatabasePool({connectionString:env.DATABASE_URL,max:3,connectionTimeoutMillis:10000,...(env.DATABASE_SSL_CA?{ssl:{ca:env.DATABASE_SSL_CA.replaceAll('\\n','\n'),rejectUnauthorized:true}}:{})});
  return {
   close:()=>pool.end(),
   async history(){return(await pool.query('select message_id,farmer_id,channel,message_text,reply_text,booking_id,reply_status,created_at from public.agri_whatsapp_events order by created_at desc limit 100')).rows},
@@ -34,7 +34,7 @@ export function createWhatsappStore(env) {
     const replyStatus=message.channel==='simulator'?'simulated':'pending';
     await client.query('insert into public.agri_whatsapp_events(message_id,channel_key,farmer_id,channel,message_text,reply_text,booking_id,reply_status) values($1,$2,$3,$4,$5,$6,$7,$8)',[message.id,message.key,result.farmerId||null,message.channel,message.text,result.reply,result.bookingId||null,replyStatus]);
     await client.query('commit');return{reply:result.reply,bookingId:result.bookingId||null,duplicate:false,replyStatus};
-   }catch(error){await client.query('rollback');throw error}finally{client.release()}
+   }catch(error){try{await client.query('rollback')}catch{}throw error}finally{client.release(client.agriConnectionFailed===true)}
   }
  };
 }

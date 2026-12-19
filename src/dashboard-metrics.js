@@ -1,3 +1,1 @@
-export function activeBookingCount(bookings) {
-  return bookings.filter(({status}) => status === 'Confirmed' || status === 'In progress').length;
-}
+export {activeBookingCount,bookingMetrics,fleetMetrics} from '../frontend/src/services/dashboard-metrics.js';

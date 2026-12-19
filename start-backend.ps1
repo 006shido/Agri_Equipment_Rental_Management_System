@@ -2,6 +2,9 @@ $ErrorActionPreference = 'Stop'
 $backendDirectory = Join-Path $PSScriptRoot 'backend'
 $runtimeDirectory = Join-Path $PSScriptRoot '.local'
 $healthUrl = 'http://127.0.0.1:3001/api/health'
+if (Test-Path -LiteralPath (Join-Path $backendDirectory '.venv-speech\Scripts\python.exe')) {
+    & (Join-Path $PSScriptRoot 'start-speech.ps1')
+}
 
 function Test-Backend {
     try {
