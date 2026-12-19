@@ -90,10 +90,6 @@ async function send(text) {
 }
 $('form').addEventListener('submit',e=>{e.preventDefault(); send($('input').value.trim());});
 $('search-input').addEventListener('input',renderContacts);
-$('switch-account').addEventListener('click',()=>{
-  if (matchMedia('(max-width:650px)').matches) document.querySelector('.app-shell').dataset.view='list';
-  $('search-input').focus();
-});
 $('mobile-back').addEventListener('click',()=>{ document.querySelector('.app-shell').dataset.view='list'; renderContacts(); });
 $('mobile-setup').addEventListener('click',()=>setup(true));
 function setup(open) {

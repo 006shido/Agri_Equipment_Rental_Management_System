@@ -65,7 +65,7 @@
 .list-heading h1 { font-size: 23px; }
 .contact-copy .preview { color: #47685a; }
 @media (max-width: 650px) {
-  .chat-header .mobile-back { display: none; }
+  .chat-header .mobile-back { display: grid; }
   .switch-btn { font-size: 12px; padding: 9px 7px; }
   .chat-header .header-btn { padding: 6px; }
   .list-heading h1 { font-size: 25px; }
