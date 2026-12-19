@@ -50,3 +50,23 @@
   .setup-panel input,.setup-panel textarea{font-size:16px}
   .save-btn{min-height:44px}
 }
+/* The account list selects whose conversation with the bot is displayed. */
+.switch-btn {
+  border: 1px solid #b6cfc1;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #176447;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.switch-btn:hover { background: #e5f2e9; }
+.header-name p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-heading h1 { font-size: 23px; }
+.contact-copy .preview { color: #47685a; }
+@media (max-width: 650px) {
+  .chat-header .mobile-back { display: none; }
+  .switch-btn { font-size: 12px; padding: 9px 7px; }
+  .chat-header .header-btn { padding: 6px; }
+  .list-heading h1 { font-size: 25px; }
+}

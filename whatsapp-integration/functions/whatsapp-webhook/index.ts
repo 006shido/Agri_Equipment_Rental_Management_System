@@ -6,6 +6,23 @@ const env = (name: string): string => {
   return value;
 };
 
+function phoneVariants(sender: string): string[] {
+  const digits = sender.replace(/\D/g, "");
+  // The prototype supports Indian mobile numbers in international or local form.
+  if (!/^91[6-9]\d{9}$/.test(digits)) return [];
+  const local = digits.slice(2);
+  return [digits, "+" + digits, local, "0" + local];
+}
+
+async function findFarmer(db: ReturnType<typeof createClient>, sender: string) {
+  const phones = phoneVariants(sender);
+  if (!phones.length) return null;
+  const { data, error } = await db.from("agri_farmers")
+    .select("id,name").in("phone", phones).limit(2);
+  if (error) throw error;
+  return data?.length === 1 ? data[0] : null;
+}
+
 async function validSignature(body: Uint8Array, signature: string | null) {
   if (!signature || !/^sha256=[0-9a-f]{64}$/i.test(signature)) return false;
   const key = await crypto.subtle.importKey(
@@ -62,12 +79,16 @@ Deno.serve(async (req) => {
           if (!data?.length || message.type !== "text") continue;
           let sent = false;
           try {
+            const farmer = await findFarmer(db, message.from);
+            const replyText = farmer
+              ? `नमस्ते ${farmer.name}! कृपया बताएं कि आपको कौन सी मशीन, किस गाँव में और कब चाहिए?`
+              : "आपका नंबर किसी एक किसान खाते से नहीं मिला। कृपया वेबसाइट पर अपना नंबर जाँचें या पंजीकरण करें।";
             const reply = await fetch(`https://graph.facebook.com/${env("WA_GRAPH_VERSION")}/${phoneId}/messages`, {
               method: "POST",
               headers: { Authorization: `Bearer ${env("WA_TOKEN")}`, "Content-Type": "application/json" },
               body: JSON.stringify({
                 messaging_product: "whatsapp", to: message.from, type: "text",
-                text: { body: "नमस्ते! आपका संदेश मिल गया है। कृपया बताएं कि आपको कौन सी मशीन, किस गाँव में और कब चाहिए?" },
+                text: { body: replyText },
               }),
             });
             sent = reply.ok;

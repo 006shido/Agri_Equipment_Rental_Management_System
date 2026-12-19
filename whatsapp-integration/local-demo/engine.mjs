@@ -1,3 +1,5 @@
+import { extractRequest, indiaDate } from './request.mjs';
+
 export const machines = [
   { id: 'SD-01', type: 'seed drill', rate: 900, unit: 'acre' },
   { id: 'SD-02', type: 'seed drill', rate: 900, unit: 'acre' },
@@ -49,6 +51,30 @@ export function checkAvailability(state, type, date) {
   }
   return { machine:null, message, issues };
 }
+const datePrompt = 'तारीख DD MM YYYY में भेजें। उदाहरण 25 12 2026।';
+
+function advanceDraft(state, session) {
+  const draft = session.draft;
+  if (draft.quantity === undefined) {
+    session.step = 'area';
+    const unit = draft.type === types[1] ? 'घंटे' : 'एकड़';
+    return 'कितने ' + unit + ' चाहिए? केवल संख्या भेजें।';
+  }
+  if (!draft.date) {
+    session.step = 'date';
+    return datePrompt;
+  }
+  const availability = checkAvailability(state, draft.type, draft.date);
+  if (!availability.machine) {
+    session.step = 'date';
+    return availability.message;
+  }
+  session.step = 'confirm';
+  const machine = availability.machine;
+  const dateLabel = draft.date.split('-').reverse().join(' ');
+  return 'बुकिंग विवरण: ' + draft.type + ', गाँव ' + draft.village + ', ' + draft.quantity + ' ' + machine.unit + ', ' + dateLabel + '। अनुमानित राशि ₹' + (draft.quantity * machine.rate) + '। पुष्टि के लिए YES भेजें या cancel लिखें।';
+}
+
 export function handleMessage(state, { id, from, text }, now = new Date()) {
   if (!id || !from || typeof text !== 'string' || !text.trim()) throw new Error('Invalid message');
   if (Object.hasOwn(state.processed, id)) return { reply: state.processed[id], duplicate: true };
@@ -58,10 +84,18 @@ export function handleMessage(state, { id, from, text }, now = new Date()) {
   // Only synthetic demo identities are accepted by the local server.
   if (!Object.hasOwn(state.sessions, from)) state.sessions[from] = { step: 'start' };
   const session = state.sessions[from];
+  const request = ['start', 'machine'].includes(session.step) ? extractRequest(input, now) : null;
   let reply;
   if (['cancel','रद्द','reset'].includes(key)) {
     session.step = 'start'; session.draft = {};
     reply = 'बुकिंग रद्द कर दी गई। नई बुकिंग के लिए hi भेजें।';
+  } else if (request) {
+    session.draft = { type: types[request.machineIndex] };
+    if (request.quantity > 0 && request.quantity <= 1000) session.draft.quantity = request.quantity;
+    const date = request.date && parseDate(request.date);
+    if (date && date >= indiaDate(now)) session.draft.date = date;
+    session.step = 'village';
+    reply = 'आपका गाँव कौन सा है?';
   } else if (session.step === 'start' || ['hi','hello','नमस्ते','book'].includes(key)) {
     session.step = 'machine'; session.draft = {};
     reply = welcome + '\n' + menu;
@@ -75,23 +109,17 @@ export function handleMessage(state, { id, from, text }, now = new Date()) {
     }
   } else if (session.step === 'village') {
     if (input.length > 80) reply = 'कृपया गाँव का छोटा नाम भेजें।';
-    else { session.draft.village = input; session.step = 'area'; reply = 'कितने ' + (session.draft.type === types[1] ? 'घंटे' : 'एकड़') + ' चाहिए? केवल संख्या भेजें।'; }
+    else { session.draft.village = input; reply = advanceDraft(state, session); }
   } else if (session.step === 'area') {
     const n = Number(input);
     if (!Number.isFinite(n) || n <= 0 || n > 1000) reply = 'कृपया 0 से बड़ी और 1000 तक की संख्या भेजें।';
-    else { session.draft.quantity = n; session.step = 'date'; reply = 'तारीख DD MM YYYY में भेजें। उदाहरण 25 12 2026।'; }
+    else { session.draft.quantity = n; reply = advanceDraft(state, session); }
   } else if (session.step === 'date') {
     const date = parseDate(input);
-    if (!date || date < now.toISOString().slice(0,10)) reply = 'आज या आगे की सही तारीख DD MM YYYY में भेजें। उदाहरण 25 12 2026।';
+    if (!date || date < indiaDate(now)) reply = 'आज या आगे की सही तारीख DD MM YYYY में भेजें। उदाहरण 25 12 2026।';
     else {
       session.draft.date = date;
-      const d = session.draft, availability = checkAvailability(state, d.type, date);
-      if (!availability.machine) { session.step = 'date'; reply = availability.message; }
-      else {
-        session.step = 'confirm';
-        const m = availability.machine;
-        reply = 'बुकिंग विवरण: ' + d.type + ', गाँव ' + d.village + ', ' + d.quantity + ' ' + m.unit + ', ' + d.date.split('-').reverse().join(' ') + '। अनुमानित राशि ₹' + (d.quantity * m.rate) + '। पुष्टि के लिए YES भेजें या cancel लिखें।';
-      }
+      reply = advanceDraft(state, session);
     }
   } else if (session.step === 'confirm') {
     if (!['yes','हाँ','हां','confirm'].includes(key)) reply = 'पुष्टि के लिए YES भेजें या cancel लिखें।';

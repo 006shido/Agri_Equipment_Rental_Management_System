@@ -21,3 +21,5 @@ The chat posts a synthetic WhatsApp message envelope to the local /webhook endpo
 
 
 Open Bot setup to edit the bot name, welcome message and machine menu. Settings persist locally and apply when a new conversation starts. The choices 1, 2 and 3 correspond to seed drill, tractor and combine harvester respectively.
+
+You can also start a conversation with a request like `कल 3 घंटे के लिए ट्रैक्टर चाहिए` or `I need a seed drill for 3 acres tomorrow`. The local parser recognizes supported machine names, a quantity with its unit, and a date. The bot asks for the village separately and prompts for any missing or invalid fields. It shows the exact date and estimate before asking for `YES`. This uses matching rules in Node.js and requires no external credentials.

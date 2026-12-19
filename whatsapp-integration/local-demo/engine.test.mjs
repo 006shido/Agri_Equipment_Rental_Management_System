@@ -3,6 +3,23 @@ import assert from 'node:assert/strict';
 import { freshState, handleMessage } from './engine.mjs';
 const now = new Date('2026-12-19T10:00:00Z');
 function send(s,text,id,from='demo-farmer-1') { return handleMessage(s,{text,id,from},now); }
+test('free-form Hindi request asks for village and waits for confirmation', () => {
+  const state = freshState();
+  assert.match(send(state, 'कल ३ घंटे के लिए ट्रैक्टर चाहिए', 'intent-1').reply, /गाँव/);
+  const summary = send(state, 'Sehore', 'intent-2').reply;
+  assert.match(summary, /20 12 2026/);
+  assert.match(summary, /₹3000/);
+  assert.equal(state.bookings.length, 0);
+  assert.match(send(state, 'YES', 'intent-3').reply, /पुष्टि हो गई/);
+  assert.equal(state.bookings.length, 1);
+});
+
+test('free-form request with mismatched units asks for the correct quantity', () => {
+  const state = freshState();
+  send(state, 'Need a tractor for 5 acres tomorrow', 'intent-1');
+  assert.match(send(state, 'Sehore', 'intent-2').reply, /घंटे/);
+  assert.match(send(state, '3', 'intent-3').reply, /20 12 2026/);
+});
 test('guided booking and duplicate protection', () => {
   const s = freshState();
   ['hi','1','Sehore','3','2026-12-20','YES'].forEach((v,i)=>send(s,v,'m'+i));
