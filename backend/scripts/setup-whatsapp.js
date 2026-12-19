@@ -4,7 +4,7 @@ import pg from 'pg';
 if(!process.env.DATABASE_URL)throw Error('Configure DATABASE_URL in backend/.env first.');
 const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:10000,...(process.env.DATABASE_SSL_CA?{ssl:{ca:process.env.DATABASE_SSL_CA.replaceAll('\\n','\n'),rejectUnauthorized:true}}:{})});
 try{
- for(const file of ['005_whatsapp_integration.sql','006_whatsapp_guest_chat.sql']){
+ for(const file of ['005_whatsapp_integration.sql','006_whatsapp_guest_chat.sql','007_whatsapp_booking_link.sql']){
   const sql=await readFile(new URL('../supabase/'+file,import.meta.url),'utf8');
   await pool.query(sql);
  }

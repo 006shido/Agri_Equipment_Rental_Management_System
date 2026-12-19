@@ -10,9 +10,12 @@ and mobile number, and submit a rental inquiry for staff review. No farmer selec
 account lookup, or staff controls are exposed. Contact information is self-reported;
 guest requests never modify an existing customer's bookings or identity.
 
-Run `npm run setup:whatsapp` to apply migrations 005 and 006. Staff can review
-guest requests in the internal WhatsApp tab, contact the visitor, and create their
-booking through the existing booking workflow. Guest chat uses a separate random
+Run `npm run setup:whatsapp` to apply migrations 005, 006 and 007. Staff and admins
+see existing and new guest requests in **Bookings → WhatsApp booking requests**.
+Choose **Review request**, verify the visitor's contact details, select the correct
+farmer, and create a linked New booking. Confirm its schedule through the usual
+booking controls. Conversion is transactional and repeated submissions return the
+same booking. Guest chat uses a separate random
 conversation token, stored in the current browser tab, and expires after 12 hours.
 
 Public endpoints: `POST /api/public/whatsapp/session` starts a conversation;
@@ -83,6 +86,8 @@ direct Express callback.
 - POST /api/integrations/whatsapp/message — optional trusted service;
   bearer WHATSAPP_INTEGRATION_TOKEN, JSON `{id, from, text}`.
 - POST /api/integrations/whatsapp/booking — existing protected booking endpoint.
+- POST /api/integrations/whatsapp/requests/:id/booking — staff/admin login;
+  JSON `{farmerId}` converts a reviewed guest request into a linked New booking.
 
 Use the original WhatsApp message ID for id in message relays. Integration tokens
 are never returned to browsers. Customer sessions cannot access staff routes.
