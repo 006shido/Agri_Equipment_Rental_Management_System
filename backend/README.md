@@ -18,6 +18,7 @@ Fresh installation: run schema.sql, seed.sql, then 004_live_operations.sql. Seed
 - GET /api/workspace maps normalized agri_* records into the frontend's existing shapes. Every request validates the token and reads the current database role. Staff never receive financial collections. Customer reads remain row-policy scoped. Queries paginate instead of silently stopping at 1,000 records.
 - GET /api/equipment and /api/rentals read agri_equipment and agri_bookings; both require authentication.
 - POST /api/actions accepts a named operation and payload, invoking agri_apply_action in a database transaction. Database code derives owners/tariffs, enforces permissions, uses reservation exclusions and locks invoice payments.
+- POST /api/integrations/whatsapp/booking is a protected server-to-server route for the WhatsApp teammate. It accepts a matched farmer ID and submits a `request` action through `agri_apply_action`. Configure `WHATSAPP_INTEGRATION_TOKEN` (32+ random characters) and `WHATSAPP_ACTOR_USER_ID` (an active staff/admin `app_users.id`) in backend/.env. Send `Authorization: Bearer <WHATSAPP_INTEGRATION_TOKEN>`.
 - POST /api/chat calls local Ollama. Signed-in requests can use equipment catalog context. The chatbot is read-only and receives no private farmer/payment data.
 - GET /api/health reports configuration presence and Ollama reachability, not a successful database login.
 

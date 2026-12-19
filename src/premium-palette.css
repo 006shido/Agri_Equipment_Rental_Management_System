@@ -1,0 +1,28 @@
+/* Premium light palette: restrained forest, ivory, sage and lime accents. */
+:root{
+  --premium-bg:#eef1e9;--premium-surface:#fbfcf8;--premium-surface-2:#f4f6ef;
+  --premium-forest:#234332;--premium-forest-deep:#183326;--premium-ink:#1d2b24;
+  --premium-muted:#68766d;--premium-border:#dce3d8;--premium-sage:#dce9df;
+  --premium-lime:#c7ed52;--premium-lime-hover:#b8df3e;--premium-lime-ink:#23351e;
+  --premium-shadow:0 12px 30px rgb(34 57 42 / 8%);
+}
+html,body{background:var(--premium-bg);color:var(--premium-ink)}
+.business{background:var(--premium-bg);color:var(--premium-ink);border-color:var(--premium-border);box-shadow:0 18px 50px rgb(34 57 42 / 10%)}
+.business:before{background:var(--premium-surface-2);border-color:var(--premium-border)}
+.business>header{background:rgb(251 252 248 / 94%);border-color:var(--premium-border)}
+.business .brand{color:var(--premium-forest)!important}.business .brand>span:first-child{background:var(--premium-forest);color:var(--premium-lime);box-shadow:0 5px 12px rgb(35 67 50 / 13%)}
+.business header nav{gap:6px}.business nav button{color:var(--premium-muted);border-radius:12px}.business nav button:hover{background:#e6eee5;color:var(--premium-forest)}.business nav .selected{background:var(--premium-forest);color:#f8fbf4;box-shadow:0 8px 18px rgb(35 67 50 / 18%)}
+.business header nav .logout-button{color:var(--premium-forest);background:var(--premium-surface)}
+.business .heading{border-color:var(--premium-border)}.business .heading h1{color:var(--premium-forest)}.business .heading p,.business .eyebrow{color:var(--premium-muted)}
+.business .lime{background:var(--premium-lime);color:var(--premium-lime-ink);box-shadow:0 6px 14px rgb(116 143 38 / 18%)}.business .lime:hover{background:var(--premium-lime-hover)}
+.business .card,.business .module-frame{background:var(--premium-surface);border-color:var(--premium-border);box-shadow:var(--premium-shadow)}
+.business .card h2,.business .card h3{color:var(--premium-ink)}.business .card small,.business .micro p,.business .micro small{color:var(--premium-muted)}
+.business .micro{background:var(--premium-surface);border-color:var(--premium-border)}.business .micro strong{color:var(--premium-forest)}.business .icon-tint{background:var(--premium-sage);color:var(--premium-forest)}
+.business .kpis .micro:first-child{background:var(--premium-forest);border-color:var(--premium-forest)}.business .kpis .micro:first-child strong,.business .kpis .micro:first-child p,.business .kpis .micro:first-child small{color:#f8fbf4}.business .kpis .micro:first-child .icon-tint{background:rgb(199 237 82 / 18%);color:var(--premium-lime)}
+.business .donut-card:first-of-type{background:#e0efd3}.business .donut-card:nth-of-type(2){background:#f2e6df}.business .donut-card h2,.business .donut-card strong{color:var(--premium-forest)}
+.business .chart,.business .inventory,.business .upcoming{background:var(--premium-surface)}.business .chart .tab{background:var(--premium-surface-2);color:var(--premium-forest)}.business .highlight{background:var(--premium-forest)}.business .bar{background:#dce5da}.business .bar-slot{background:linear-gradient(var(--premium-border),var(--premium-border)) center top/7px calc(100% - 22px) no-repeat}
+.business .equipment-row{background:var(--premium-surface);border-color:var(--premium-border)}.business .equipment-row:hover{background:#f0f5eb}.business .machine{background:#edf2eb}.business .status{background:var(--premium-sage);color:var(--premium-forest)}.business .search{background:var(--premium-surface-2);border-color:var(--premium-border)}
+.business .date{background:var(--premium-sage);color:var(--premium-forest)}.business .date strong{color:var(--premium-forest)}.business .upcoming .event{border-color:var(--premium-border)}
+.business input,.business select,.business textarea{background:var(--premium-surface);border-color:var(--premium-border);color:var(--premium-ink)}.business input::placeholder{color:#91a097}.business input:focus,.business select:focus,.business textarea:focus{border-color:#8baa79;box-shadow:0 0 0 3px rgb(139 170 121 / 20%)}
+.business .assistant-dock{background:var(--premium-surface-2);border-color:var(--premium-border)}.business .assistant-dock .agri-chat-launch{background:var(--premium-forest);color:#f8fbf4;box-shadow:0 10px 24px rgb(35 67 50 / 20%)}.business .toast{background:var(--premium-forest-deep)}
+@media(prefers-reduced-motion:reduce){.business *{transition:none!important;animation:none!important}}

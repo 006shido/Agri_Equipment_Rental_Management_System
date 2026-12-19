@@ -1,0 +1,39 @@
+/* Layout safety fixes: keep the dashboard in one predictable page flow. */
+html,body,#root{width:100%;min-width:0}
+.business{max-width:none;width:100%;min-width:0;overflow:visible}
+.business>header{min-width:0}
+.business .brand{z-index:10;display:flex!important;align-items:center;color:var(--ink,#172b22)!important;visibility:visible!important;opacity:1!important}
+.business .brand>span:first-child{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto}
+.business .brand-light{color:inherit!important}
+.business header:before{min-width:0;max-width:min(480px,42vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.business .utilities{min-width:0;flex-wrap:nowrap}
+.business header nav .logout-button{position:sticky;bottom:0;z-index:3;background:var(--surface,#fff);box-shadow:0 -8px 12px rgb(0 0 0 / 5%);color:var(--ink,#172b22);margin-top:4px}
+.business header nav .logout-button:hover{background:var(--nested,#f0f5f2);color:var(--ink,#172b22)}
+.business .body{min-width:0;align-items:stretch}
+.business main{min-width:0;overflow:visible}
+.business .workspace{min-width:0;overflow:visible}
+.business .primary,.business .right{min-width:0}
+.business .card,.business .micro,.business .chart,.business .inventory,.business .upcoming{min-width:0;overflow:hidden}
+.business .upcoming .event{min-width:0}.business .upcoming .event>div{min-width:0;overflow-wrap:anywhere}
+.business .equipment-row{min-width:0}.business .equipment-name{min-width:0;overflow:hidden}.business .equipment-name strong,.business .equipment-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.business .inventory .equipment-row{grid-template-columns:52px minmax(220px,1fr) 120px 125px 132px;column-gap:24px;padding:18px 12px}
+.business .inventory .equipment-row>button{min-width:118px;padding:11px 16px;white-space:nowrap}
+
+/* The previous fullscreen rule created an inner viewport with clipped content. Let the document own scrolling. */
+@media(min-width:1200px) and (min-height:720px){
+  .business:has(.workspace){height:auto;min-height:100dvh;overflow:visible;display:block}
+  .business:has(.workspace)>header{height:66px;min-height:66px}
+  .business:has(.workspace) .body{display:flex;min-height:0}
+  .business:has(.workspace) main{display:block;height:auto;min-height:0}
+  .business:has(.workspace) .workspace{display:grid;flex:none;min-height:0;grid-template-rows:none}
+  .business:has(.workspace) .kpis,.business:has(.workspace) .micro{min-height:0}
+  .business:has(.workspace) .chart,.business:has(.workspace) .inventory,.business:has(.workspace) .upcoming{min-height:260px}
+  .business:has(.workspace) footer{padding:24px 0 88px;min-height:0}
+}
+@media(max-width:1199px){.business{overflow:visible}.business .body{display:block}.business header:before{max-width:36vw}}
+@media(max-width:767px){
+  .business header:before{display:none}.business .utilities{max-width:100%;overflow:hidden}.business .body{display:block}
+  .business header nav .logout-button{position:static;box-shadow:none}
+  .business .equipment-row{grid-template-columns:34px minmax(0,1fr) 75px;overflow:visible}.business .equipment-name strong,.business .equipment-name small{white-space:normal}
+}
+@media(min-width:768px) and (max-width:1199px){.business .inventory .equipment-row{grid-template-columns:42px minmax(150px,1fr) 100px 105px 110px;column-gap:14px;padding:16px 8px}.business .inventory .equipment-row>button{min-width:100px}}

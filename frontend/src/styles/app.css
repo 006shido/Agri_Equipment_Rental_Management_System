@@ -4,3 +4,37 @@
 @media print{.sidebar,.topbar,.page-title .actions,.toolbar,.toast{display:none}.content{margin:0}main{padding:0}.card{border:0}.table-scroll{overflow:visible}}
 .embedded .sidebar,.embedded .topbar,.embedded footer{display:none}.embedded .content{margin:0}.embedded main{padding:20px}.embedded .page-title h1{font-size:23px}.embedded .eyebrow{display:none}
 .saving-overlay{position:fixed;inset:0;background:#ffffff88;z-index:200;display:grid;place-items:center;font-size:14px;font-weight:600;cursor:wait}
+.embedded main{padding:16px}
+.embedded .page-title{align-items:center;flex-wrap:nowrap;gap:12px;margin-bottom:16px}
+.embedded .page-title>div:first-child{min-width:0}
+.embedded .page-title h1{margin:4px 0 2px;font-size:20px;line-height:1.25;letter-spacing:-.4px}
+.embedded .page-title p{margin:4px 0 0;font-size:10px;line-height:1.45}
+.embedded .page-title .actions{width:auto;flex:0 0 auto;gap:8px}
+.embedded .page-title .button{flex:0 0 auto;min-height:34px;padding:8px 12px;font-size:10px}
+.embedded .card{padding:14px;border-radius:14px}
+.embedded .toolbar{gap:8px;margin-bottom:14px}
+.embedded .toolbar label{min-width:0;gap:8px}
+.embedded .equipment-grid{gap:12px}
+.embedded .equipment-card{padding:14px;border-radius:14px}
+.embedded .machine-icon{height:56px;justify-content:space-between;gap:12px;margin-bottom:10px;background:transparent;border-radius:0}
+.embedded .machine-icon>svg{width:44px;height:44px;flex:0 0 auto;padding:9px;background:#f4f6ee;border-radius:12px}
+.embedded .machine-icon .badge{margin-left:auto;font-size:8px}
+.embedded .equipment-card h3{margin:0 0 3px;font-size:14px;line-height:1.35}
+.embedded .equipment-card p{margin:0 0 10px;font-size:10px;line-height:1.45}
+.embedded .equipment-card dl{margin:0 0 10px;font-size:10px;line-height:1.4}
+.embedded .equipment-card dl>div{padding:6px 0;border-top:1px solid #eef0e9}
+.embedded .equipment-card .actions{gap:6px}
+.embedded .equipment-card .actions>button{flex:1;min-width:0;min-height:34px;padding:6px 8px;font-size:9px;line-height:1.25;white-space:normal}
+.embedded .equipment-card .actions>button:not(.button){border:1px solid #eedcda;border-radius:999px;background:#fff8f7;color:#9a4f45}
+.embedded .equipment-card .actions>button:not(.button):hover{background:#faeeec}
+.embedded table{font-size:10px}
+.embedded th,.embedded td{padding:10px 11px;line-height:1.35}
+.embedded .table-scroll{border:1px solid var(--border);border-radius:12px}
+@media(min-width:640px) and (max-width:900px){.embedded .equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.embedded .page-title{align-items:flex-start;flex-wrap:wrap}.embedded .page-title .actions{width:100%}.embedded .page-title .button{flex:1}}
+:root{--lime:#dff3c8}
+.button:hover{background:#cde9ac}
+.chart button:hover span{background:#a6c87d}
+.live-dot{background:#a7c77f}
+.fleet-card>svg{color:#c8dfa6}
+.voice-card>svg,.machine-icon{color:#8eae70}

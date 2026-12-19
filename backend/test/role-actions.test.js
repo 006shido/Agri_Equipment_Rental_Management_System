@@ -24,3 +24,12 @@ test('invalid request times and units never reach the database mutation',async t
  }
  assert.equal(writes,0);
 });
+
+test('WhatsApp booking integration is token protected and calls the request action',async t=>{
+ let saved;const rows=Object.fromEntries(collections.map(c=>[c,[]]));
+ const repo={run:async(user,fn)=>{assert.equal(user,'staff-user');return fn({action:async(action,payload)=>{saved={action,payload}},snapshot:async()=>rows})}};
+ const server=createCustomApp({WHATSAPP_INTEGRATION_TOKEN:'a'.repeat(32),WHATSAPP_ACTOR_USER_ID:'staff-user'},fetch,repo).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));t.after(()=>server.close());
+ const url='http://127.0.0.1:'+server.address().port+'/api/integrations/whatsapp/booking';
+ let response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+'b'.repeat(32),'Content-Type':'application/json'},body:JSON.stringify({farmerId:'F1',equipmentId:'E1',start:'2027-01-01T09:00:00+05:30',end:'2027-01-01T11:00:00+05:30',units:2})});assert.equal(response.status,401);
+ response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+'a'.repeat(32),'Content-Type':'application/json'},body:JSON.stringify({farmerId:'F1',equipmentId:'E1',start:'2027-01-01T09:00:00+05:30',end:'2027-01-01T11:00:00+05:30',units:2})});assert.equal(response.status,201);assert.equal(saved.action,'request');assert.equal(saved.payload.farmerId,'F1');assert.equal(saved.payload.units,2);
+});

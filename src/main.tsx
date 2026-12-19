@@ -1,4 +1,4 @@
-import React, {useState,useEffect} from 'react';
+import React,{useState,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Tractor,LayoutDashboard,CalendarDays,ChartNoAxesCombined,Wrench,Settings,HelpCircle,ArrowUpRight,Search,Bell,Plus,ArrowRight,X,Leaf,LogOut,RefreshCw} from 'lucide-react';
 import './style.css';
@@ -12,6 +12,11 @@ import './access.css';
 import './roles.css';
 import './experience.css';
 import './assistant-layout.css';
+import './inspired-dashboard.css';
+import './erp-dashboard.css';
+import './overflow-fixes.css';
+import './premium-palette.css';
+import './dashboard-premium.css';
 import LoadingSkeleton from './LoadingSkeleton';
 import {roleInfo,StaffHome} from './RoleWorkspace';
 import Access,{allowedPages} from './Access';
@@ -23,6 +28,7 @@ import OperationsNav,{modulePaths} from './OperationsNav';
 class AppBoundary extends React.Component<{children:React.ReactNode},{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true}}render(){return this.state.failed?<main style={{padding:32,background:'#fff',minHeight:'100vh',color:'#111827'}}><h1>The workspace couldn’t open</h1><p>Your records are safe. Reload the page to try again.</p><button onClick={()=>location.reload()}>Reload workspace</button></main>:this.props.children}}
 export function App(){const[role,setRole]=useState<string|null>(()=>savedSession()?.user.role||sessionStorage.getItem('agrirent-demo-role'));const[dark,setDark]=useState(false);const[assistantOpen,setAssistantOpen]=useState(false);const[db,setDb]=useState<any>(null),[dataError,setDataError]=useState('');const frame=useRef<HTMLIFrameElement>(null);const equipment=db?.equipment||[];const dbRef=useRef<any>(null);dbRef.current=db;const[refreshing,setRefreshing]=useState(false);const refreshLock=useRef(false);const accountEpoch=useRef(0);const[page,setPage]=useState(()=>(savedSession()?.user.role||sessionStorage.getItem('agrirent-demo-role'))==='customer'?'Equipment':'Overview'),[query,setQuery]=useState(''),[month,setMonth]=useState(7),[booking,setBooking]=useState<string|null>(null),[notice,setNotice]=useState(''),[rentals,setRentals]=useState<string[]>([]);
 async function reload(){if(refreshLock.current)return;const epoch=accountEpoch.current;refreshLock.current=true;setRefreshing(true);try{const data=await api('/workspace');if(epoch===accountEpoch.current){setDb(data);setDataError('');}}finally{refreshLock.current=false;setRefreshing(false)}}useEffect(()=>{if(!savedSession()){setDb(null);return}let active=true;api('/workspace').then(data=>{if(active){setDb(data);setRole(data.role);setDataError('')}}).catch(e=>{if(active)setDataError(e.message)});return()=>{active=false}},[role]);useEffect(()=>{const receive=(e:MessageEvent)=>{if(e.origin!==location.origin||e.source!==frame.current?.contentWindow)return;if(e.data?.type==='agrirent-session-request')frame.current?.contentWindow?.postMessage({type:'agrirent-session',session:savedSession(),workspace:dbRef.current},location.origin);if(e.data?.type==='agrirent-data-changed'){const data=e.data.workspace;if(data&&data.userId===savedSession()?.user.id){setDb(data);setDataError('')}else reload().catch(e=>setDataError(e.message))}};addEventListener('message',receive);return()=>removeEventListener('message',receive)},[]);
+useEffect(()=>{if(!savedSession())return;let mounted=true,syncFailed=false;const sync=()=>{if(document.visibilityState!=='visible')return;reload().then(()=>{if(mounted&&syncFailed){syncFailed=false;setNotice('Live data sync restored.')}}).catch((e:Error)=>{if(mounted&&!syncFailed){syncFailed=true;setNotice('Live data sync failed: '+e.message)}})};const timer=setInterval(sync,30000);addEventListener('focus',sync);document.addEventListener('visibilitychange',sync);return()=>{mounted=false;clearInterval(timer);removeEventListener('focus',sync);document.removeEventListener('visibilitychange',sync)}},[role]);
 useEffect(()=>{const session=savedSession();if(!session)return;let active=true;const timer=setTimeout(()=>{logout()},Math.max(0,session.expires_at*1000-Date.now()));return()=>{active=false;clearTimeout(timer)}},[role]);
 function logout(){setAssistantOpen(false);accountEpoch.current++;if(savedSession())api('/auth/logout',{method:'POST'}).catch(()=>{});sessionStorage.removeItem('agrirent-session');sessionStorage.removeItem('agrirent-demo-role');setRole(null);setDb(null);setPage('Equipment');setQuery('');setBooking(null);setNotice('');}
 if(!role||!allowedPages[role]||!savedSession())return <Access onLogin={r=>{accountEpoch.current++;setDb(null);setDataError('');setRole(r);setPage(r==='customer'?'Equipment':'Overview')}}/>;
