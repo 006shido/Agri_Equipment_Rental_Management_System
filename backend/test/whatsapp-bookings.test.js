@@ -16,6 +16,22 @@ async function serve(t,role){
  return{base:'http://127.0.0.1:'+server.address().port+'/api',counts:()=>({converted,reads})};
 }
 const headers={Authorization:'Bearer '+'a'.repeat(64),'Content-Type':'application/json'};
+
+test('new farmer and booking use WhatsApp contact and rental details in one transaction',async()=>{
+ let created=false,farmerPayload,bookingPayload;
+ const client={release(){},async query(sql,args){
+  if(sql.startsWith('select id from public.app_users'))return{rows:[{id:'U1'}]};
+  if(sql.startsWith('select * from public.agri_whatsapp_guest_requests'))return{rows:[request]};
+  if(sql.startsWith('select id from public.agri_farmers where phone'))return{rows:created?[{id:'NEW-FARMER'}]:[]};
+  if(sql.includes("agri_apply_action('farmer'")){farmerPayload=JSON.parse(args[0]);created=true}
+  if(sql.startsWith('select id from public.agri_farmers where id'))return{rows:[{id:'NEW-FARMER'}],rowCount:1};
+  if(sql.includes("agri_apply_action('request'"))bookingPayload=JSON.parse(args[0]);
+  if(sql.startsWith('select id from public.agri_bookings'))return{rows:[{id:'NEW-BOOKING'}]};
+  return{rows:[]};
+ }};
+ assert.equal(await convertGuestRequest({connect:async()=>client},'U1','WA-1','from-whatsapp'),'NEW-BOOKING');
+ assert.equal(farmerPayload.name,request.contact_name);assert.equal(farmerPayload.phone,request.contact_phone);assert.equal(farmerPayload.village,request.village);assert.equal(bookingPayload.farmerId,'NEW-FARMER');assert.equal(bookingPayload.equipmentId,request.equipment_id);assert.equal(bookingPayload.start,request.requested_start);assert.equal(bookingPayload.units,3);
+});
 test('admin Bookings workspace receives already saved guest requests',async t=>{
  const{base}=await serve(t,'admin');const response=await fetch(base+'/workspace',{headers});assert.equal(response.status,200);const data=await response.json();assert.equal(data.guestRequests[0].id,'WA-1');assert.equal(data.guestRequests[0].contactPhone,'9876543210');
 });
