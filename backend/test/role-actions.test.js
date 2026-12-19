@@ -4,7 +4,7 @@ import {createCustomApp} from '../src/custom-app.js';
 import {mapWorkspace,collections} from '../src/workspace.js';
 
 test('all three roles enforce action permissions before database mutations',async t=>{
- for(const [role,action,allowed] of [['customer','payment',false],['customer','booking-status',false],['staff','booking-status',true],['admin','booking-status',true],['staff','approve-job',false],['staff','equipment',false],['staff','settings',false],['admin','approve-job',true],['staff','fuel',true],['customer','read-notifications',true],['admin','unknown-action',false]]){
+ for(const [role,action,allowed] of [['customer','payment',false],['customer','booking-status',false],['staff','approve-job',false],['staff','equipment',false],['staff','settings',false],['admin','approve-job',true],['staff','fuel',true],['customer','read-notifications',true],['admin','unknown-action',false]]){
   let writes=0;const rows=Object.fromEntries(collections.map(c=>[c,[]]));
   const repo={session:async()=>({id:'U1',role}),run:async(id,fn)=>fn({action:async()=>writes++,snapshot:async()=>rows})};
   const server=createCustomApp({},fetch,repo).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));

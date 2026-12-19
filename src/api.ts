@@ -26,3 +26,12 @@ export async function api(path:string,options:RequestInit={}){
   if(!response.ok)throw Object.assign(Error(data.error||'Request failed'),{code:data.code,status:response.status,retryAfter:Number(data.retryAfter)||Number(response.headers.get('retry-after'))||0});
   return data;
 }
+
+export async function apiBlob(path:string,options:RequestInit={}){
+  const session=savedSession();
+  const relative=path.startsWith('/api/')?path.slice(4):path;
+  if(!relative.startsWith('/integrations/inspection/'))throw Error('Invalid inspection media path.');
+  const response=await fetch(base+relative,{...options,headers:{...(session?{Authorization:`Bearer ${session.access_token}`} :{}),...options.headers},signal:options.signal||AbortSignal.timeout(30000)});
+  if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(data.error||'Could not load inspection image.');}
+  return response.blob();
+}

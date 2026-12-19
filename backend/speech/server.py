@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlparse
 MAX_BYTES = 6 * 1024 * 1024
 MAX_SECONDS = 45
 MODEL_NAME = os.environ.get('WHISPER_MODEL', 'small')
-MODEL_CACHE = str(Path(__file__).resolve().parents[2] / '.local' / 'whisper')
+MODEL_CACHE = os.environ.get('WHISPER_CACHE') or str(Path(__file__).resolve().parents[2] / '.local' / 'whisper')
 model = None
 load_error = False
 worker = threading.Semaphore(1)
