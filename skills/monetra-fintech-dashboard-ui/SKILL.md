@@ -40,4 +40,3 @@ When applying this skill to the Agri Equipment Rental Management System, adapt t
 ## Full reference
 
 Use the complete Monetra specification supplied with this skill request when exact tokens, measurements, layout details and component behavior are needed.
-
