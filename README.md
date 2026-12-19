@@ -12,6 +12,6 @@ Open http://127.0.0.1:5174 and log in. The live dashboard loads seeded agri_* re
 
 See backend/supabase/SETUP.md for schema/seed setup. Existing databases require 004_live_operations.sql to enable form saves; do not reset the schema. Old local demo data is preserved on the device but is not loaded by the live screens.
 
-AgriAssist uses local Ollama qwen2.5-coder:7b. It is read-only, not an autonomous booking or payment agent. Speech, private photo upload UI and messaging remain unconnected.
+AgriAssist uses local Ollama qwen2.5-coder:7b. It is read-only, not an autonomous booking or payment agent. Staff and administrators can use the WhatsApp tab for guided conversations that create shared booking requests. See [WhatsApp setup](whatsapp-integration/README.md) for Meta credentials, webhook deployment, and the additive database migration. Speech and private photo upload UI remain unconnected.
 
 Verification: npm run build, npm --prefix frontend run build, npm --prefix frontend test, npm --prefix backend test. No remote database migration runs automatically when starting the server.

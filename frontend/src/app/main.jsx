@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react';import{createRoot}from'react-dom/client';import{Leaf,LayoutDashboard,CalendarDays,Tractor,Users,Wrench,Wallet,ChartColumn,Settings,Search,Bell,Plus,Mic,X,Menu,ArrowUpRight,ClipboardList,Package,MapPin}from'lucide-react';import{availability,transition,approveJob,pay,settlement}from'../services/store';import'../styles/app.css';
-import {call,acceptSession,persistChanges} from '../services/remote';
+import {call,acceptSession,persistChanges} from '../services/remote';import'../styles/dark-green-palette.css';
 const empty=()=>({farmers:[],equipment:[],operators:[],bookings:[],jobs:[],invoices:[],payments:[],fuel:[],tools:[],maintenance:[],parts:[],subsidies:[],notifications:[],tariffs:{},settings:{},villages:[]});
 if(new URLSearchParams(location.search).get('embedded')==='1')document.documentElement.classList.add('embedded');
 

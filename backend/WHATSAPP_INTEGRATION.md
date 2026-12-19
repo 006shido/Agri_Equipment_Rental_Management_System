@@ -1,5 +1,10 @@
 # WhatsApp booking integration
 
+The guided conversation is now integrated with the dashboard's staff/admin WhatsApp
+tab and the shared custom-auth backend. See [complete setup](../whatsapp-integration/README.md)
+for the simulator, signed Meta webhook, optional Edge relay, and migration 005.
+The direct booking endpoint below remains available for trusted services.
+
 The protected endpoint is:
 
 ```text

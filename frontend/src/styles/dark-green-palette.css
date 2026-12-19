@@ -1,0 +1,6 @@
+/* Darker green palette for every operational tab. */
+:root{--op-forest:#123522;--op-forest-deep:#0b2418;--lime:#92bf5e;--dark-soft:#bfd9ac;--border:#c5d8be;--muted:#536957}
+.sidebar{background:#f3f7ed;border-right-color:var(--border)}nav button.active{background:var(--dark-soft);color:var(--op-forest)}nav button:hover{background:#e4efd9}.brand>span{background:var(--dark-lime,#acd873)}
+.button{background:var(--lime);border-color:var(--lime);color:var(--op-forest-deep)}.button:hover{background:#7eaa4f}.button.secondary{color:var(--op-forest);border-color:var(--border)}
+.fleet-card{background:var(--op-forest)}.fleet-card>svg{color:var(--lime)}.voice-card{background:#dcebd0}.voice-card>svg,.machine-icon{color:#477a4d}
+.badge{background:var(--dark-soft);color:var(--op-forest)}.live-dot{background:#659d52}.tabs .selected{color:var(--op-forest)}.chart button span{background:var(--lime)}.chart button:hover span{background:#709e4e}

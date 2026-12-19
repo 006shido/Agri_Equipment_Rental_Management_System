@@ -1,25 +1,90 @@
-# WhatsApp integration
+# WhatsApp integration — connected to AgriRent
 
-Local preparation for the shared Supabase project. Coordinate the schema with the dashboard/backend owner before applying the migration.
+Staff and administrators have a **WhatsApp** tab in the main dashboard. The
+guided Hindi conversation and English/Hindi request parser use existing
+Supabase farmers, equipment, tariffs and booking requests.
 
-## Scope
+The main login page has a customer WhatsApp card opening `/whatsapp` directly,
+without account login. Visitors see only their own conversation, enter their name
+and mobile number, and submit a rental inquiry for staff review. No farmer selector,
+account lookup, or staff controls are exposed. Contact information is self-reported;
+guest requests never modify an existing customer's bookings or identity.
 
-The webhook verifies Meta requests, records incoming messages, and sends a Hindi acknowledgement for text messages. It stores audio metadata for later processing. It does not yet transcribe audio, create bookings, or create Supabase Auth sessions.
+Run `npm run setup:whatsapp` to apply migrations 005 and 006. Staff can review
+guest requests in the internal WhatsApp tab, contact the visitor, and create their
+booking through the existing booking workflow. Guest chat uses a separate random
+conversation token, stored in the current browser tab, and expires after 12 hours.
 
-## Setup when ready
+Public endpoints: `POST /api/public/whatsapp/session` starts a conversation;
+`GET/POST /api/public/whatsapp/messages` loads/sends messages for that conversation
+using the `X-WhatsApp-Session` header. Neither endpoint requires an app account.
 
-1. Create a Meta developer app with WhatsApp and use its test number. Add your test recipient in API Setup.
-2. Obtain the phone number ID, access token and app secret. Choose a random webhook verify token.
-3. In the shared Supabase project, review and run the SQL migration. Copy the function into the project's `supabase/functions/whatsapp-webhook/` directory.
-4. Set `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_APP_SECRET` and `WA_VERIFY_TOKEN` as Edge Function secrets. Keep them out of Git and frontend code.
-5. Link the CLI to the shared project and deploy with `supabase functions deploy whatsapp-webhook --no-verify-jwt`.
-6. Configure Meta's webhook callback to `https://<project-ref>.supabase.co/functions/v1/whatsapp-webhook`, using the same verify token. Subscribe to the messages field and ensure the app is subscribed to the WhatsApp business account.
-7. Send a text from the test recipient and check the message log and Hindi reply.
+## Database
 
-## Integration boundary
+Run `npm run setup:whatsapp` from backend, or execute
+`backend/supabase/005_whatsapp_integration.sql` after the custom-auth schema.
+It adds private indexed conversation/event tables. It has already been applied
+to the currently configured project.
 
-The WhatsApp sender number is a channel identifier. Link it to the shared farmer record after a suitable enrollment process. The frontend team should own farmer login and authorization. Do not grant browser access to the WhatsApp message table by default.
+Do not apply the prototype's `migrations/002_booking_availability.sql`: it
+creates a separate fleet. The integrated version uses
+`agri_apply_action('request', ...)` and existing scheduling rules.
 
-Before production, add a durable processing queue with retries, delivery status tracking, rate limits, consent and retention rules, and audio download/transcription. The demo handler acknowledges duplicate incoming messages without resending replies. A failed outbound reply requires manual retry.
+## Dashboard testing
 
-Additional required secret: WA_GRAPH_VERSION. Set it to a supported Graph API version shown in your Meta API setup, including the leading v (for example, vXX.X).
+Sign in as staff/admin → WhatsApp → select a farmer → send `hi`, `1`,
+a village, acreage, a future date in DD MM YYYY format, then `YES`.
+
+YES creates a real **New** request in Bookings. Staff review and confirm the
+schedule. No actual WhatsApp messages are sent from the simulator.
+`cancel` clears only the unfinished conversation.
+
+Rates come from current tariffs. Confirmed jobs and equipment status are checked
+again at confirmation. Acre-based requests propose 09:00–17:00 IST for review;
+hourly requests propose 09:00 IST plus requested hours, maximum 15 per day.
+Acreage is never converted into hours.
+
+## Real WhatsApp
+
+Copy `backend/whatsapp.env.example` values into backend secrets:
+WA_TOKEN, WA_PHONE_NUMBER_ID, WA_APP_SECRET, WA_VERIFY_TOKEN, WA_GRAPH_VERSION
+and WHATSAPP_ACTOR_USER_ID (an active staff/admin app_users.id). Obtain the
+supported Graph version and credentials from Meta's WhatsApp API setup.
+
+Configure Meta's callback with your public Express origin:
+
+```text
+https://YOUR-EXPRESS-HOST/api/integrations/whatsapp/webhook
+```
+
+Use the same verify token and subscribe to messages. The sender's Indian mobile
+number must match exactly one existing farmer. Text messages use the same live
+booking workflow as the dashboard simulator.
+
+The server verifies the original Meta signature and persists conversations.
+Repeated message IDs do not create another booking. Failed replies are retried
+on webhook redelivery. Audio transcription, a production queue, scheduled retries
+and delivery-status callbacks are not implemented.
+
+## Optional Supabase Edge callback
+
+`functions/whatsapp-webhook/index.ts` now forwards the original body, signature
+and verification query to Express. Configure its BACKEND_URL secret with your
+public backend origin, then deploy with JWT verification disabled for Meta.
+The relay needs no Supabase service-role key. Use either this callback or the
+direct Express callback.
+
+## Endpoints
+
+- GET /api/integrations/whatsapp/state — staff/admin login.
+- POST /api/integrations/whatsapp/simulate — staff/admin login;
+  JSON `{id, farmerId, text}`.
+- GET/POST /api/integrations/whatsapp/webhook — Meta verification/signature.
+- POST /api/integrations/whatsapp/message — optional trusted service;
+  bearer WHATSAPP_INTEGRATION_TOKEN, JSON `{id, from, text}`.
+- POST /api/integrations/whatsapp/booking — existing protected booking endpoint.
+
+Use the original WhatsApp message ID for id in message relays. Integration tokens
+are never returned to browsers. Customer sessions cannot access staff routes.
+The old local-demo server remains a separate synthetic demo; do not run it on
+port 3001 alongside Express.

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/whatsapp", "destination": "/index.html" },
+    { "source": "/whatsapp/", "destination": "/index.html" }
+  ]
+}
