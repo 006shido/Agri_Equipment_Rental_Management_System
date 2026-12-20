@@ -7,3 +7,7 @@ dist/
 .env.*
 !.env.example
 release/
+.venv-inspection/
+inspection/runs/web_inspections/
+inspection/runs/comparison/
+inspection/Ultralytics/

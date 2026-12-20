@@ -135,4 +135,10 @@ A guided WhatsApp-style booking experience with backend integration support for 
 
 Open **Return Inspection** from staff or administrator navigation, or **Inspect equipment return** on the staff overview. Upload checkout (before) and returned (after) JPG, PNG or WebP photos, optionally link a rental or equipment record, and run the comparison. Saved comparisons, damage reviews and report downloads are available on the same screen, using the existing AgriRental styling.
 
-The Python engine remains in `C:\Users\Abel\Desktop\Opencv\opencv`. In a separate PowerShell terminal, run `./start-inspection.ps1` from this project before comparing photos. Start the API and frontend as usual. The API connects to `http://127.0.0.1:8000`; set `AGRIVISION_URL` in the backend environment to override it. The launcher accepts `AGRIVISION_DIR`, `AGRIVISION_PYTHON` and `AGRIVISION_PORT` environment overrides. Comparison and history require the Python service to be running.
+The Python engine and required local model weights are included in `inspection/`.
+After cloning, install Python 3.12 and run `python inspection/setup.py` once from
+the project root (internet required for dependencies and DINOv2). Then run
+`./start-inspection.ps1` before comparing photos, start the API and frontend as
+usual, and click Refresh in Return Inspection. No machine-specific paths or GPU
+are required. The API connects to `http://127.0.0.1:8000` by default. See
+[inspection setup](inspection/README.md) for configuration and troubleshooting.

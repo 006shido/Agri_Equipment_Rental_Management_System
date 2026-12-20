@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>AgriVision AI — Equipment Damage Inspection</title>
+
+  <link rel="stylesheet" href="/styles.css" />
+
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- Top Header -->
+
+    <header class="topbar">
+
+      <div class="brand">
+
+        <div class="brand-mark" aria-hidden="true">
+
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+            <path d="M3 11V7a2 2 0 0 1 2-2h4"/>
+
+            <path d="M15 5h4a2 2 0 0 1 2 2v4"/>
+
+            <path d="M21 15v2a2 2 0 0 1-2 2h-4"/>
+
+            <path d="M9 19H5a2 2 0 0 1-2-2v-2"/>
+
+            <circle cx="12" cy="12" r="3"/>
+
+          </svg>
+
+        </div>
+
+        <div>
+
+          <div class="brand-title">AgriVision AI</div>
+
+          <div class="brand-sub">Hybrid Equipment Inspection Studio</div>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="engine-pills" id="enginePills">
+
+        <span class="pill pill-muted" id="pillCuda">GPU: …</span>
+
+        <span class="pill pill-muted" id="pillDino">DINOv2: …</span>
+
+        <span class="pill pill-muted" id="pillCrack">Cracks: …</span>
+
+        <span class="pill pill-muted" id="pillZeroDce">Zero-DCE: …</span>
+
+        <span class="pill pill-muted" id="pillSeg">YOLO11-Seg</span>
+
+      </div>
+
+
+
+      <div class="topbar-actions">
+
+        <button class="btn btn-ghost" id="btnSample" type="button" title="Load built-in tractor inspection sample">
+
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+
+          Load Sample
+
+        </button>
+
+        <button class="btn btn-ghost" id="btnHistoryToggle" type="button">
+
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
+          History
+
+          <span class="badge-count" id="historyCount">0</span>
+
+        </button>
+
+      </div>
+
+    </header>
+
+
+
+    <main class="main-content">
+
+      <!-- Upload & Controls Strip -->
+
+      <section class="panel upload-panel" aria-label="Image upload and inspection controls">
+
+        <div class="upload-grid">
+
+          <!-- BEFORE Dropzone -->
+
+          <div class="dropzone" id="dropBefore" tabindex="0" role="button" aria-label="Upload BEFORE reference image">
+
+            <input type="file" id="inputBefore" accept="image/*" hidden />
+
+            <div class="dz-header">
+
+              <span class="dz-tag tag-before">BEFORE</span>
+
+              <span class="dz-meta" id="metaBefore">Reference</span>
+
+            </div>
+
+            <div class="dz-body" id="previewBeforeWrap">
+
+              <div class="dz-empty">
+
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+
+                <span>Drop reference photo or click to browse</span>
+
+              </div>
+
+              <img id="previewBefore" alt="Before preview" hidden />
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Swap Button -->
+
+          <button class="swap-btn" id="btnSwap" type="button" title="Swap Before and After images" aria-label="Swap images">
+
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+
+          </button>
+
+
+
+          <!-- AFTER Dropzone -->
+
+          <div class="dropzone" id="dropAfter" tabindex="0" role="button" aria-label="Upload AFTER return image">
+
+            <input type="file" id="inputAfter" accept="image/*" hidden />
+
+            <div class="dz-header">
+
+              <span class="dz-tag tag-after">AFTER</span>
+
+              <span class="dz-meta" id="metaAfter">Post-rental</span>
+
+            </div>
+
+            <div class="dz-body" id="previewAfterWrap">
+
+              <div class="dz-empty">
+
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+
+                <span>Drop post-rental photo or click to browse</span>
+
+              </div>
+
+              <img id="previewAfter" alt="After preview" hidden />
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Settings & Run Column -->
+
+          <div class="controls-col">
+
+            <div class="control-group">
+
+              <label class="control-label">Sensitivity</label>
+
+              <div class="segmented" id="sensitivityControl" role="radiogroup" aria-label="Detection sensitivity">
+
+                <button type="button" data-value="low">Strict</button>
+
+                <button type="button" data-value="balanced" class="active">Balanced</button>
+
+                <button type="button" data-value="high">Sensitive</button>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="toggle-list">
+
+              <label class="toggle-item" title="Detect crack candidates on equipment and compare with the before photo">
+
+                <input type="checkbox" id="optCrack" checked />
+
+                <span class="toggle-track"></span>
+
+                <span>Crack Detection</span>
+
+              </label>
+
+              <label class="toggle-item" title="Enhance both photos with Zero-DCE before inspection; originals are retained in the report">
+
+                <input type="checkbox" id="optZeroDce" />
+
+                <span class="toggle-track"></span>
+
+                <span>Zero-DCE Low-Light Enhancement</span>
+
+              </label>
+
+              <label class="toggle-item" title="Use DINOv2 ViT-S/14 semantic patch distance for accurate damage vs noise separation">
+
+                <input type="checkbox" id="optDino" checked />
+
+                <span class="toggle-track"></span>
+
+                <span>DINOv2 Semantic Matching</span>
+
+              </label>
+
+              <label class="toggle-item" title="Automatically hide regions classified as mud, dust, or earthy wear">
+
+                <input type="checkbox" id="optIgnoreDirt" />
+
+                <span class="toggle-track"></span>
+
+                <span>Suppress Mud / Dirt</span>
+
+              </label>
+
+              <label class="toggle-item" title="Run optional car-damage YOLO hints (experimental on machinery)">
+
+                <input type="checkbox" id="optYolo" />
+
+                <span class="toggle-track"></span>
+
+                <span>Experimental Car-YOLO</span>
+
+              </label>
+
+            </div>
+
+
+
+            <button class="btn btn-primary btn-run" id="btnRun" type="button" disabled>
+
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+
+              Run Inspection
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Inline Error / Progress Banner -->
+
+        <div class="status-strip" id="progressStrip" hidden>
+
+          <div class="spinner"></div>
+
+          <span id="progressText">Segmenting equipment, aligning views, and running DINOv2 hybrid analysis…</span>
+
+        </div>
+
+        <div class="error-strip" id="errorStrip" hidden>
+
+          <span id="errorText"></span>
+
+          <button type="button" class="btn-icon" id="btnDismissError" aria-label="Dismiss">&times;</button>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- Results Workspace -->
+
+      <section id="resultsSection" hidden>
+
+        <!-- Verdict & KPI Bar -->
+
+        <div class="verdict-bar panel">
+
+          <div class="verdict-main">
+
+            <div class="verdict-badge" id="verdictBadge">—</div>
+
+            <div class="verdict-details">
+
+              <div class="verdict-title" id="verdictTitle">Awaiting inspection</div>
+
+              <div class="verdict-sub" id="verdictSub">Upload a before and after pair to inspect.</div>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="kpi-row">
+
+            <div class="kpi">
+
+              <span class="kpi-label">Damage Area</span>
+
+              <span class="kpi-val" id="kpiDamagePct">0%</span>
+
+            </div>
+
+            <div class="kpi">
+
+              <span class="kpi-label">Total Changed</span>
+
+              <span class="kpi-val" id="kpiChangePct">0%</span>
+
+            </div>
+
+            <div class="kpi">
+
+              <span class="kpi-label">Findings</span>
+
+              <span class="kpi-val" id="kpiFindings">0</span>
+
+            </div>
+
+            <div class="kpi">
+
+              <span class="kpi-label">Align Quality</span>
+
+              <span class="kpi-val" id="kpiAlign">0%</span>
+
+            </div>
+
+            <div class="kpi">
+
+              <span class="kpi-label">Mask Overlap</span>
+
+              <span class="kpi-val" id="kpiOverlap">0%</span>
+
+            </div>
+
+            <div class="kpi">
+
+              <span class="kpi-label">Runtime</span>
+
+              <span class="kpi-val" id="kpiRuntime">—</span>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="verdict-actions">
+
+            <a class="btn btn-ghost btn-sm" id="btnDownloadReport" download="visual_report.jpg" href="#">
+
+              Report JPG
+
+            </a>
+
+            <button class="btn btn-ghost btn-sm" id="btnDownloadJson" type="button">
+
+              JSON
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Two-Column Interactive Studio -->
+
+        <div class="studio-grid">
+
+          <!-- Left: Interactive Multi-View Canvas -->
+
+          <div class="panel viewer-panel">
+
+            <div class="viewer-toolbar">
+
+              <div class="view-tabs" id="viewTabs" role="tablist">
+
+                <button type="button" role="tab" data-mode="split" class="active">Split Compare</button>
+
+                <button type="button" role="tab" data-mode="annotated">Annotated</button>
+
+                <button type="button" role="tab" data-mode="cracks">Cracks</button>
+
+                <button type="button" role="tab" data-mode="heatmap">Heatmap</button>
+
+                <button type="button" role="tab" data-mode="mask">Equipment Mask</button>
+
+                <button type="button" role="tab" data-mode="edges">Align Edges</button>
+
+                <button type="button" role="tab" data-mode="side">Side-by-Side</button>
+
+              </div>
+
+              <div class="viewer-overlays">
+
+                <label class="chip-toggle">
+
+                  <input type="checkbox" id="chkBoxes" checked />
+
+                  <span>Boxes</span>
+
+                </label>
+
+                <label class="chip-toggle">
+
+                  <input type="checkbox" id="chkDirt" checked />
+
+                  <span>Dirt</span>
+
+                </label>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="canvas-stage" id="canvasStage">
+
+              <div class="image-frame" id="imageFrame">
+
+                <!-- Base image (Before in split mode, or mode image otherwise) -->
+
+                <img id="imgBase" alt="Inspection view" draggable="false" />
+
+
+
+                <!-- Split Compare Overlay -->
+
+                <div class="split-after-layer" id="splitAfterLayer">
+
+                  <img id="imgSplitAfter" alt="Aligned after image" draggable="false" />
+
+                </div>
+
+                <div class="split-handle" id="splitHandle" role="slider" aria-label="Before and after comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+
+                  <div class="split-line"></div>
+
+                  <div class="split-knob">
+
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 3 12 9 6"/><polyline points="15 6 21 12 15 18"/></svg>
+
+                  </div>
+
+                </div>
+
+                <div class="split-label split-label-l" id="splitLabelL">BEFORE</div>
+
+                <div class="split-label split-label-r" id="splitLabelR">AFTER (ALIGNED)</div>
+
+
+
+                <!-- Interactive Clickable SVG Overlay -->
+
+                <svg class="bbox-overlay" id="bboxOverlay" preserveAspectRatio="none"></svg>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- Diagnostics Footer -->
+
+            <div class="viewer-footer" id="viewerFooter">
+
+              <div class="footer-metric"><span>Transform:</span> <strong id="ftTransform">—</strong></div>
+
+              <div class="footer-metric"><span>Inliers:</span> <strong id="ftInliers">—</strong></div>
+
+              <div class="footer-metric"><span>Reproj Error:</span> <strong id="ftReproj">—</strong></div>
+
+              <div class="footer-metric"><span>Masked SSIM:</span> <strong id="ftSsim">—</strong></div>
+
+              <div class="footer-metric"><span>DINOv2 Sim:</span> <strong id="ftDino">—</strong></div>
+
+              <div class="footer-metric"><span>Edge F1:</span> <strong id="ftEdge">—</strong></div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Right: Findings & Region Zoom Inspector -->
+
+          <aside class="panel inspector-panel">
+
+            <div class="inspector-header">
+
+              <h2>Detected Regions</h2>
+
+              <div class="filter-tabs" id="filterTabs">
+                <button type="button" data-filter="cracks">Cracks</button>
+
+                <button type="button" data-filter="all" class="active">All</button>
+
+                <button type="button" data-filter="damage">Damage</button>
+
+                <button type="button" data-filter="wear_or_dirt">Dirt/Wear</button>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- Selected Region Zoom Card -->
+
+            <div class="zoom-card" id="zoomCard" hidden>
+
+              <div class="zoom-header">
+
+                <span id="zoomTitle">Region #1</span>
+
+                <span class="zoom-badge" id="zoomBadge">HIGH</span>
+
+              </div>
+
+              <div class="zoom-triplet">
+
+                <figure>
+
+                  <img id="zoomBefore" alt="Before crop" />
+
+                  <figcaption>Before</figcaption>
+
+                </figure>
+
+                <figure>
+
+                  <img id="zoomAfter" alt="After crop" />
+
+                  <figcaption>After</figcaption>
+
+                </figure>
+
+                <figure>
+
+                  <img id="zoomHeat" alt="Heatmap crop" />
+
+                  <figcaption>Score</figcaption>
+
+                </figure>
+
+              </div>
+
+              <p class="zoom-reason" id="zoomReason"></p>
+
+              <div class="zoom-metrics" id="zoomMetrics"></div>
+
+              <div class="review-actions" id="reviewActions">
+
+                <button type="button" class="rev-btn rev-confirm" data-decision="confirmed_damage">Confirm Damage</button>
+
+                <button type="button" class="rev-btn rev-fp" data-decision="false_positive">False Positive</button>
+
+                <button type="button" class="rev-btn rev-check" data-decision="needs_check">Needs Check</button>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- Findings List -->
+
+            <div class="findings-list" id="findingsList"></div>
+
+
+
+            <!-- Experimental YOLO Hints (shown only if any exist) -->
+
+            <div class="yolo-box" id="yoloBox" hidden>
+
+              <div class="yolo-title">Crack Candidates / Experimental Car-YOLO Hints</div>
+
+              <div id="yoloList"></div>
+
+            </div>
+
+
+
+            <!-- Limitations -->
+
+            <details class="limitations-box">
+
+              <summary>Pipeline notes &amp; limitations</summary>
+
+              <ul id="limitationsList"></ul>
+
+            </details>
+
+          </aside>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- Empty Welcome State before first run -->
+
+      <section class="panel welcome-panel" id="welcomeState">
+
+        <div class="welcome-inner">
+
+          <div class="welcome-icon">
+
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+
+          </div>
+
+          <h2>Ready for Equipment Inspection</h2>
+
+          <p>
+
+            Upload a <strong>BEFORE</strong> and <strong>AFTER</strong> photo pair, or click
+
+            <strong>Load Sample</strong> to inspect the included Mahindra tractor pair with
+
+            multi-scale YOLO11 segmentation, mask-guided MAGSAC/ECC alignment, illumination
+
+            normalization, and shift-tolerant DINOv2 ViT-S/14 change detection.
+
+          </p>
+
+          <div class="welcome-actions">
+
+            <button type="button" class="btn btn-primary" id="btnWelcomeSample">Inspect Sample Tractor</button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+  <!-- History Drawer -->
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <aside class="history-drawer" id="historyDrawer" aria-label="Inspection history">
+
+    <div class="drawer-head">
+
+      <h3>Inspection History</h3>
+
+      <button type="button" class="btn-icon" id="btnCloseHistory" aria-label="Close history">&times;</button>
+
+    </div>
+
+    <div class="history-list" id="historyList"></div>
+
+  </aside>
+
+
+
+  <script src="/app.js"></script>
+
+</body>
+
+</html>

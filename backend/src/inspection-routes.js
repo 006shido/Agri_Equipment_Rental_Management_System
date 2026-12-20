@@ -99,7 +99,7 @@ export function mountInspection(app,{env=process.env,auth,requireStaff,limited,r
    });
   }catch(e){
    if(e?.name==='TimeoutError'||e?.name==='AbortError')throw fail(504,'AgriVision AI took too long to respond. Retry with smaller photos or check the Python server.');
-   throw fail(503,`AgriVision AI service is not reachable at ${base}. Start it with start-inspection.ps1 or C:\\Users\\Abel\\Desktop\\Opencv\\opencv\\start_app.bat.`);
+   throw fail(503,`AgriVision AI service is not reachable at ${base}. Run python inspection/setup.py once, then start-inspection.ps1 from the project root.`);
   }
   return response;
  }

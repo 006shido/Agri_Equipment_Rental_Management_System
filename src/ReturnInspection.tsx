@@ -378,7 +378,7 @@ export default function ReturnInspection({db,navigate}:{db:any;role:string;navig
     {!statusLoading&&!status?.online&&<div className="ri-offline" role="alert">
       <div>
         <strong>AgriVision AI inspection server is not running.</strong><br/>
-        Start it with <code>./start-inspection.ps1</code> in the project root, or run <code>C:\Users\Abel\Desktop\Opencv\opencv\start_app.bat</code>, then click Refresh.<br/>
+        First run <code>python inspection/setup.py</code> once in the project root. Then run <code>./start-inspection.ps1</code> and click Refresh.<br/>
         <small>{status?.error}</small>
       </div>
       <button type="button" className="ri-btn sm" onClick={loadStatusAndHistory}><RefreshCw size={13}/> Retry</button>
