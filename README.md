@@ -142,3 +142,76 @@ the project root (internet required for dependencies and DINOv2). Then run
 usual, and click Refresh in Return Inspection. No machine-specific paths or GPU
 are required. The API connects to `http://127.0.0.1:8000` by default. See
 [inspection setup](inspection/README.md) for configuration and troubleshooting.
+
+## Developer reference
+
+### Where to look
+
+| Path | Purpose |
+|---|---|
+| `src/` | Main React/TypeScript dashboard, login and role-specific views |
+| `frontend/` | Embedded operational screens |
+| `backend/src/` | Express routes, authentication, database access and business actions |
+| `backend/supabase/` | PostgreSQL schemas, migrations and seed data |
+| `whatsapp-integration/` | WhatsApp workflow documentation, prototype and webhook relay |
+| `backend/speech/` | Local Whisper service for browser dictation |
+| `inspection/` | Python equipment-return inspection engine and setup |
+
+### Start the project
+
+Use Node.js 22 or newer. From the repository root, run each development server in a separate terminal.
+
+```sh
+npm install
+npm --prefix backend install
+npm --prefix frontend install
+```
+
+```sh
+npm run dev -- --port 5174
+```
+
+```sh
+npm --prefix backend run dev
+```
+
+```sh
+npm --prefix frontend run dev
+```
+
+Open the [dashboard](http://127.0.0.1:5174/). The API runs on port 3001 and the embedded operations frontend on port 5175. For custom authentication, configure `AUTH_MODE=custom` and `DATABASE_URL` privately in `backend/.env`. Follow [custom authentication setup](backend/supabase/CUSTOM_AUTH_SETUP.md) for database initialization and role assignment. Review and back up existing data before applying SQL.
+
+### Database and booking flow
+
+| Tables | Purpose |
+|---|---|
+| `app_users`, `app_sessions`, `agri_profiles` | Accounts, sessions and profiles in custom-auth mode |
+| `agri_farmers`, `agri_villages`, `agri_fields` | Farmer contacts, villages and land |
+| `agri_equipment`, `agri_operators`, `agri_shifts`, `agri_tariffs` | Machines, operators, working hours and prices |
+| `agri_bookings`, `agri_reservations`, `agri_booking_history` | Requests, confirmed slots and status changes |
+| `agri_jobs`, `agri_fuel`, `agri_tool_checkouts` | Work, fuel and tool returns |
+| `agri_maintenance`, `agri_parts`, `agri_part_usage` | Repairs and spare parts |
+| `agri_invoices`, `agri_payments`, `agri_subsidies` | Financial records |
+| `agri_notifications`, `agri_settings` | Notifications and business settings |
+
+The API calls `agri_apply_action` for business operations. Staff review new requests and confirm schedules through `agri_confirm_booking`. PostgreSQL exclusion constraints protect active equipment and operator reservations from overlapping.
+
+### WhatsApp and guest requests
+
+Open the dashboard's WhatsApp tab as staff or admin to test the guided conversation. The public `/whatsapp` page lets visitors submit guest enquiries. Review them under **Bookings → WhatsApp booking requests**, link the correct farmer and create a new booking request. Staff confirm the schedule separately.
+
+See [WhatsApp setup](whatsapp-integration/README.md) for migrations, Meta webhook configuration and guest session behavior. The [booking API contract](backend/WHATSAPP_INTEGRATION.md) describes the protected server-to-server route. Guest contact details are self-reported.
+
+Browser dictation uses the local Whisper service described in [speech setup](backend/speech/README.md). Incoming Meta voice-note transcription remains unimplemented. AgriAssist uses Ollama for read-only answers.
+
+### Verification
+
+```sh
+npm test
+npm run build
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix backend test
+```
+
+The [inspection guide](inspection/README.md) covers the separate Python service. Keep database passwords, integration tokens and Meta credentials out of Git and browser code.
